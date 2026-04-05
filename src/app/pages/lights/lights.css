@@ -1,0 +1,1258 @@
+.lights-page {
+  background-color: #f5f5f5;
+  min-height: 100vh;
+  padding: 40px 20px;
+}
+
+h1 {
+  text-align: center;
+  color: #333;
+  margin-bottom: 40px;
+  font-size: 3rem;
+}
+/*..Cart icon CSS..........*/
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 30px;
+  padding: 0 20px;
+}
+.cart-wrapper {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 60px;
+}
+
+/* Modal Header */
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 20px 0 20px;
+  position: relative;
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: 1.8rem;
+  color: #333;
+  flex: 1;
+}
+
+.modal-cart-wrapper {
+  margin-right: 40px; /* Ge plats för close-knappen */
+}
+
+.close-btn {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: none;
+  border: none;
+  font-size: 2rem;
+  cursor: pointer;
+  color: #999;
+  z-index: 10;
+}
+
+.close-btn:hover {
+  color: #333;
+}
+
+/* I LOADING  CSS-fil */
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  gap: 20px;
+}
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 5px solid #f3f3f3;
+  border-top: 5px solid #db0569;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.no-products {
+  text-align: center;
+  padding: 40px;
+  color: #666;
+  font-size: 1.2rem;
+}
+/*.SLUT...LOADING CSS..*/
+
+/* Grid för thumbnails översikt */
+.lights-grid {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 250px));
+  gap: 30px;
+  justify-content: center;
+  padding: 20px;
+}
+
+.light-thumbnail-card {
+  width: 250px;
+  height: 520px;
+  background: rgb(231, 229, 229);
+  border-radius: 42px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+}
+
+.light-thumbnail-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.clickable-thumbnail {
+  width: 200px;
+  height: 200px;
+  min-height: 200px;
+  max-height: 200px;
+  object-fit: cover;
+  background-color: #f8f6f6;
+  transition: transform 0.3s ease;
+  border-radius: 50%;
+  margin: 15px auto;
+  display: block;
+}
+
+.light-thumbnail-card:hover .clickable-thumbnail {
+  transform: scale(1.05);
+}
+
+.card-info {
+  padding: 12px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  justify-content: center;
+  text-align: center;
+}
+
+.light-thumbnail-card h3 {
+  color: #333;
+  font-size: 1rem;
+  margin: 0;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.thumbnail-price {
+  color: #f08103;
+  font-weight: 600;
+  font-size: 1.05rem;
+  margin: 0;
+}
+
+/* Modal Overlay */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.modal-content {
+  background: white;
+  border-radius: 16px;
+  max-width: 1400px;
+  width: 100%;
+  max-height: 90vh;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.close-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: rgba(110, 110, 110, 0.5);
+  color: rgb(238, 117, 4);
+  border: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 35px;
+  font-weight: 500;           /* Extra tjockt (900 är maximalt) */
+  text-shadow: 0 0 2px currentColor; /* Liten skugga för extra tjocklek */
+  cursor: pointer;
+  z-index: 10;
+  transition: background 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(-2px);  /* Flytta upp 1 pixlar */
+  padding: 0;
+  margin: 0;
+}
+
+.close-btn:hover {
+  background: rgba(0, 0, 0, 0.8);
+}
+
+/* Custom Modal Overlay */
+.cart-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+/* Modal Content Box */
+.cart-modal-content {
+  background: white;
+  border: 2px solid #012347;
+  border-radius: 8px;
+  padding: 20px;
+  position: relative;
+  max-width: 300px;
+  width: auto;
+  min-width: 200px;
+  height: 200px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  text-align: center;
+}
+
+/* Close Button */
+.cart-modal-close {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  background: none;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  color: #666;
+}
+.cart-modal-close:hover {
+  color: #000;
+}
+
+/* Message Text */
+.cart-modal-message {
+  white-space: pre-line;
+  margin-top: 10px;
+  line-height: 1.4;
+}
+
+/* Detail Container */
+.detail-container {
+  display: flex;
+  gap: 30px;
+  padding: 40px;
+  max-height: 85vh;
+  overflow: hidden;
+}
+
+/* Vänster: Bildsektion */
+.detail-image-section {
+  flex: 0 0 500px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  max-height: 75vh;
+  margin-top: 55px;
+}
+
+.detail-main-image {
+  width: 100%;
+  height: 450px;
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: white;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.detail-main-image:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.detail-main-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 0.4s ease;
+}
+/* Zoom overlay - separat element */
+
+/* Zoom effekt */
+.detail-main-image.zoomed {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 60vw;
+  height: 60vh;
+  max-width: 900px;
+  max-height: 600px;
+  z-index: 99999; /* Över allt annat */
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  cursor: zoom-out;
+  background-color: white;
+ 
+}
+.detail-main-image.zoomed::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.95);
+  z-index: -1;
+}
+
+.detail-main-image.zoomed img {
+ width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background-color: white;
+}
+
+/* Zoom hint */
+.zoom-hint {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.detail-main-image:hover .zoom-hint {
+  opacity: 1;
+}
+
+.detail-thumbnails {
+  display: flex;
+  gap: 10px;
+}
+
+.detail-thumbnails img {
+  width: calc(25% - 7.5px);
+  height: 100px;
+  object-fit: cover;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 3px solid transparent;
+  transition: all 0.3s ease;
+}
+
+.detail-thumbnails img:hover {
+  border-color: #f08103;
+}
+
+.detail-thumbnails img.active {
+  border-color: #a04f03;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Höger: Info och kalender SCROLLABLE */
+.detail-info-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding-right: 10px;
+  margin-top: 50px;
+}
+
+/* Custom scrollbar styling */
+.detail-info-section::-webkit-scrollbar {
+  width: 8px;
+}
+
+.detail-info-section::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.detail-info-section::-webkit-scrollbar-thumb {
+  background: #c0c0c0;
+  border-radius: 4px;
+}
+
+.detail-info-section::-webkit-scrollbar-thumb:hover {
+  background: #a0a0a0;
+}
+
+.detail-info-section h2 {
+  color: #333;
+  font-size: 2rem;
+  margin-bottom: 10px;
+}
+
+.info-block {
+  border-bottom: 1px solid #eee;
+  padding-bottom: 20px;
+}
+
+.description {
+  color: #555;
+  line-height: 1.6;
+  margin-bottom: 12px;
+  font-size: 0.95rem;
+}
+
+.info-row {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 6px 0;
+  gap: 8px;
+}
+
+.info-row .label {
+  font-weight: 600;
+  color: #666;
+  font-size: 0.9rem;
+  min-width: 80px;
+}
+
+.info-row .value {
+  color: #333;
+  font-size: 0.9rem;
+}
+
+.value.available {
+  color: #037c20;
+  font-weight: 600;
+}
+
+.value.hired {
+  color: #dc3545;
+  font-weight: 600;
+}
+
+.price-row .price {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #f08103;
+}
+
+/* Kalender - KOMPAKTARE */
+.calendar-section {
+  background: #f9f9f9;
+  padding: 15px;
+  border-radius: 12px;
+}
+
+.calendar-section h3 {
+  margin-bottom: 12px;
+  color: #333;
+  font-size: 1.1rem;
+}
+
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.month-name {
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.nav-btn {
+  background: white;
+  border: 1px solid #ddd;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 18px;
+  transition: all 0.3s ease;
+}
+
+.nav-btn:hover {
+  background: #f08103;
+  color: white;
+  border-color: #f08103;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  column-gap: 1px;
+  row-gap: 3px;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.weekday-header {
+  text-align: center;
+  font-weight: 600;
+  color: #666;
+  padding: 5px 0;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.calendar-day {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  cursor: pointer;
+  background: white;
+  border: 2px solid #ddd;
+  transition: all 0.3s ease;
+  font-weight: 500;
+  font-size: 0.85rem;
+  min-height: 65px;
+  max-height: 65px;
+}
+
+.calendar-day:hover:not(.disabled) {
+  border-color: #f08103;
+  transform: scale(1.05);
+}
+
+.calendar-day.selected {
+  background: #4CAF50 !important;
+  color: white;
+  border-color: #4CAF50;
+}
+
+.calendar-day.booked {
+  background: #ffebee;
+  color: #c62828;
+  border-color: #ef9a9a;
+  cursor: not-allowed;
+}
+
+.calendar-day.past {
+  background: #f5f5f5;
+  color: #bbb;
+  cursor: not-allowed;
+}
+
+.calendar-day.other-month {
+  color: #ccc;
+}
+
+.calendar-day.disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.calendar-legend {
+  display: flex;
+  gap: 15px;
+  margin-top: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+}
+
+.legend-box {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 2px solid #ddd;
+}
+
+.legend-box.available {
+  background: white;
+}
+
+.legend-box.selected {
+  background: #4CAF50;
+  border-color: #4CAF50;
+}
+
+.legend-box.booked {
+  background: #ffebee;
+  border-color: #ef9a9a;
+}
+
+.selected-dates-summary {
+  background: white;
+  padding: 12px;
+  border-radius: 8px;
+  margin-top: 12px;
+}
+
+.selected-dates-summary p {
+  margin: 4px 0;
+  color: #333;
+  font-size: 0.95rem;
+}
+
+.add-to-cart-btn {
+  padding: 12px 25px;
+  background-color: #f08103;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 15px;
+}
+
+.add-to-cart-btn:hover:not(:disabled) {
+  background-color: #703702;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.add-to-cart-btn:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Responsive *//* För surfplattor och mindre */
+
+/* För surfplattor och mindre - UPPDATERAD VERSION */
+
+@media (max-width: 1024px) {
+  /* Grid för thumbnails - oförändrad */
+  .lights-grid {
+    grid-template-columns: repeat(2, 1fr);  /* Alltid 2 kolumner */
+    gap: 20px;
+    justify-content: center;
+    padding: 15px;
+    max-width: 600px;  /* Begränsa bredd för bättre utseende */
+    margin: 0 auto;    /* Centrera griden */
+  }
+  
+  .light-thumbnail-card {
+    width: 100%;        /* Fyll kolumnens bredd */
+    max-width: 480px;   /* Max bredd som tidigare */
+    height: 460px;
+    margin: 0 auto;     /* Centrera korten i kolumnen */
+  }
+  
+  .clickable-thumbnail {
+    width: 140px;
+    height: 140px;
+  }
+  
+  .card-info h3 {
+    font-size: 0.95rem;
+    margin: 8px 0 4px 0;
+  }
+  
+  .thumbnail-price {
+    font-size: 0.9rem;
+  }
+  
+  /* MODAL - Med scrollbar */
+  .modal-content {
+    max-height: 90vh;                 /* Fast höjd för att aktivera scroll */
+    width: 95%;
+    overflow: hidden;                 /* Förhindra dubbel scroll */
+  }
+  
+  .detail-container {
+    flex-direction: column;
+    padding: 20px 20px;               /* Ännu mindre padding */
+    gap: 15px;                        /* Mindre gap */
+    max-height: 85vh;                  /* Begränsa höjd för att tvinga scroll */
+    overflow-y: auto;                   /* AKTIVERA SCROLLBAR! */
+    scrollbar-width: thin;              /* Tunn scrollbar för Firefox */
+  }
+  
+  /* Anpassad scrollbar för Chrome/Safari/Edge */
+  .detail-container::-webkit-scrollbar {
+    width: 6px;
+  }
+  
+  .detail-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+  }
+  
+  .detail-container::-webkit-scrollbar-thumb {
+    background: #c0c0c0;
+    border-radius: 4px;
+  }
+  
+  .detail-container::-webkit-scrollbar-thumb:hover {
+    background: #a0a0a0;
+  }
+  
+  /* BILDSEKTION - ÄNNU MINDRE */
+  .detail-image-section {
+    flex: none;
+    max-height: 20vh;                 /* Minska från 30vh till 20vh */
+    margin-bottom: 5px;
+    position: sticky;                  /* Gör bilden sticky */
+    top: 0;                            /* Fäst längst upp */
+    background: white;                 /* Vit bakgrund */
+    z-index: 5;                        /* Ligger över scrollbart innehåll */
+    padding: 10px 0;                   /* Lite luft runt bilden */
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center; 
+    border-bottom: 1px solid #eee; 
+    left: 0;    /* Liten avgränsare */ right: 0;                           /* Sträcker sig till högerkant */
+    margin-left: auto;                  /* Auto-marginal för centrering */
+    margin-right: auto;  
+  }
+  
+  .detail-main-image {
+    height: 18vh;
+    width: auto;
+    max-width: 85%;
+    display: flex;                      /* Gör till flex-container */
+    justify-content: center;            /* Centrera bilden inuti */
+    align-items: center;                /* Centrera bilden vertikalt */
+    margin: 0 auto;                         /* Lite smalare */
+  }
+  
+  .detail-main-image img {
+    max-height: 18vh;
+    max-width: 100%;
+    object-fit: contain;
+    display: block;                     /* Säkerställ block-level */
+    margin: 0 auto;  
+  }
+  
+  .detail-main-image.zoomed {
+    width: 80vw;
+    height: 60vh;
+    position: fixed;                   /* Fixerad position vid zoom */
+    z-index: 10000;
+  }
+  
+  .zoom-hint {
+    bottom: 5px;
+    right: 5px;
+    padding: 4px 8px;
+    font-size: 0.7rem;
+  }
+  
+  /* INFOSEKTION - Nu med scroll i containern */
+  .detail-info-section {
+    flex: none;
+    max-height: none;                  /* Ingen begränsning här - scrollas i parent */
+    overflow-y: visible;
+    padding-right: 5px;
+    margin-top: 0;
+    width: 100%;
+  }
+  
+  .detail-info-section h2 {
+    font-size: 1.6rem;                 /* Mindre rubrik */
+    margin-bottom: 8px;
+    margin-top: 5px;                    /* Lite luft ovanför */
+  }
+  
+  .description {
+    font-size: 0.85rem;                 /* Mindre text */
+    line-height: 1.4;
+    margin-bottom: 8px;
+    max-height: none;
+  }
+  
+  .info-block {
+    padding-bottom: 10px;
+  }
+  
+  .info-row {
+    padding: 3px 0;
+    font-size: 0.85rem;                 /* Mindre text i rader */
+  }
+  
+  .info-row .label {
+    min-width: 70px;                    /* Mindre minsta bredd */
+  }
+  
+  /* KALENDER - Kompaktare */
+  .calendar-section {
+    padding: 12px 10px;
+    margin-top: 5px;
+    margin-bottom: 10px;                /* Marginal under kalender */
+  }
+  
+  .calendar-section h3 {
+    font-size: 1rem;
+    margin-bottom: 8px;
+  }
+  
+  .calendar-header {
+    margin-bottom: 8px;
+  }
+  
+  .month-name {
+    font-size: 0.95rem;
+  }
+  
+  .nav-btn {
+    width: 28px;
+    height: 28px;
+    font-size: 15px;
+  }
+  
+  .calendar-grid {
+    max-width: 100%;
+    column-gap: 1px;
+    row-gap: 2px;
+  }
+  
+  .weekday-header {
+    font-size: 0.7rem;
+    padding: 3px 0;
+  }
+  
+  .calendar-day {
+    min-height: 38px;                   /* Mindre dagar */
+    max-height: 38px;
+    font-size: 0.75rem;
+  }
+  
+  /* Legend */
+  .calendar-legend {
+    gap: 10px;
+    margin: 10px 0;
+  }
+  
+  .legend-item {
+    font-size: 0.75rem;
+  }
+  
+  .legend-box {
+    width: 14px;
+    height: 14px;
+  }
+  
+  /* Sammanfattning */
+  .selected-dates-summary {
+    padding: 8px;
+    margin-top: 8px;
+  }
+  
+  .selected-dates-summary p {
+    font-size: 0.85rem;
+    margin: 3px 0;
+  }
+  
+  /* ADD TO CART - NU SYNLIG! */
+  .add-to-cart-btn {
+    width: 100%;
+    margin: 15px 0 25px 0;              /* Ökad marginal nedåt */
+    padding: 12px 16px;
+    font-size: 1rem;
+    position: relative;                  /* Normal position i flödet */
+    bottom: auto;                        /* Ingen fast position */
+    display: block;                      /* Säkerställ att den visas */
+    background: #f08103;                 /* Säkerställ färg */
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  
+  .add-to-cart-btn:disabled {
+    background: #cccccc;
+  }
+  
+  .price-row .price {
+    font-size: 1rem;
+  }
+  
+  /* Close button */
+  .close-btn {
+    top: 8px;
+    right: 8px;
+    width: 32px;
+    height: 32px;
+    font-size: 18px;
+    z-index: 20;                         /* Över sticky bild */
+  }
+}
+
+
+
+/* För mobil - max 768px */
+@media (max-width: 768px) {
+  .lights-grid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 200px));  /* Visa fler i grid */
+    gap: 35px;
+    padding: 10px;
+  }
+  
+  .light-thumbnail-card {
+    width: 220px;
+    height: 380px;
+    
+  }
+  
+  .clickable-thumbnail {
+    width: 160px;
+    height: 160px;
+  }
+  
+  /* Modal-anpassning för mobil */
+  .modal-content {
+    margin: 10px;
+    max-height: 90vh;                 /* Lite lägre modal */
+    width: 95%;                       /* Bredare modal */
+  }
+  
+  .detail-container {
+    padding: 15px;
+    gap: 15px;                        /* Mindre gap mellan element */
+  }
+  .modal-header {
+    flex-direction: column;
+    gap: 15px;
+    align-items: flex-start;
+    padding-top: 30px;
+  }
+  
+  .modal-header h2 {
+    font-size: 1.5rem;
+  }
+  
+  .modal-cart-wrapper {
+    margin-right: 0;
+    align-self: flex-end;
+  }
+  
+  .close-btn {
+    top: 10px;
+    right: 10px;
+  }
+  
+  /* Minska bildstorleken rejält för mobil */
+  .detail-image-section {
+    max-height: 25vh;                 /* Bara 25% av skärmhöjd */
+  }
+  
+  .detail-main-image img {
+  max-height: 22vh;
+  max-width: 100%;                  /* Behåll rektangelform */
+  border-radius: 12px;              /* Rundade hörn - justera detta värde */
+  object-fit: contain;               /* Behåll hela bilden synlig */
+  background-color: #f5f5f5;                /* Ännu mindre bild */
+  }
+  
+  /* Se till att all info syns */
+  .detail-info-section {
+    display: block;                   /* Säkerställ att sektionen visas */
+    padding-bottom: 40px;             /* Extra utrymme längst ner */
+  }
+  
+  .detail-info-section h2 {
+    font-size: 1.8rem;
+    margin-top: 2px;
+    margin-bottom: 10px;
+  }
+  
+  .detail-info-section .description {
+    display: block;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    max-height: none;                 /* Ingen begränsning */
+    overflow: visible;                /* All text syns */
+    margin-bottom: 15px;
+  }
+  
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    margin: 8px 0;
+    font-size: 0.95rem;
+  }
+  
+  /* Kalender-sektionen - görs mer kompakt */
+  .calendar-section {
+    margin-top: 20px;
+    padding: 15px 10px;
+    background: #f9f9f9;
+    border-radius: 8px;
+  }
+  
+  .calendar-section h3 {
+    font-size: 1.1rem;
+    margin-bottom: 15px;
+    text-align: center;
+  }
+  
+  .calendar-header {
+    margin-bottom: 15px;
+  }
+  
+  .calendar-grid {
+    column-gap: 2px;
+    row-gap: 3px;
+    margin-bottom: 15px;
+  }
+  
+  .weekday-header {
+    padding: 6px 0;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  
+  .calendar-day {
+    min-height: 38px;
+    max-height: 38px;
+    min-width: 32px;                  /* Minsta bredd */
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  /* Legend */
+  .calendar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    justify-content: center;
+    margin: 15px 0;
+    font-size: 0.8rem;
+  }
+  
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  
+  .legend-box {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+  }
+  
+  /* Sammanfattning av valda datum */
+  .selected-dates-summary {
+    margin: 15px 0;
+    padding: 12px;
+    background: #cdcece;
+    border-radius: 6px;
+    text-align: center;
+  }
+  
+  .selected-dates-summary p {
+    margin: 5px 0;
+    font-size: 0.95rem;
+  }
+  
+  .selected-dates-summary strong {
+    font-weight: 600;
+  }
+  
+  /* Add to cart knapp - ska synas tydligt */
+  .add-to-cart-btn {
+    width: 100%;
+    margin-top: 20px;
+    padding: 14px 20px;               /* Större knapp för touch */
+    font-size: 1.1rem;
+    background: #d85803;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  
+  .add-to-cart-btn:hover {
+    background: #d8b804;
+  }
+  
+  .add-to-cart-btn:disabled {
+    background: #cccccc;
+    cursor: not-allowed;
+  }
+  
+  .price-row .price {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #727272;
+  }
+  
+  .month-name {
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+  
+  .nav-btn {
+    width: 32px;
+    height: 32px;
+    font-size: 18px;
+    background: #f0f0f0;
+    border: 1px solid #ddd;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  .page-header {
+    flex-direction: column;
+    gap: 15px;
+  }
+  
+  .cart-wrapper {
+    width: 100%;
+    justify-content: center;
+  }
+}
+/* För mycket små mobiler */
+@media (max-width: 480px) {
+  .lights-grid {
+    grid-template-columns: 1fr;       /* En kolumn */
+    gap: 15px;
+  }
+  
+  .light-thumbnail-card {
+    width: 100%;
+    max-width: 280px;
+    height: 320px;
+    margin: 0 auto;
+  }
+  
+  .clickable-thumbnail {
+    width: 180px;
+    height: 180px;
+  }
+  
+  .modal-content {
+    margin: 5px;
+    max-height: 95vh;
+    width: 98%;
+  }
+  
+  .detail-container {
+    padding: 12px;
+  }
+  
+  /* Ännu mindre bild */
+  .detail-image-section {
+    max-height: 20vh;
+  }
+  
+  .detail-main-image img {
+    max-height: 18vh;
+  }
+  
+  .detail-info-section h2 {
+    font-size: 1.2rem;
+  }
+  
+  .detail-info-section .description {
+    font-size: 0.85rem;
+  }
+  
+  .info-row {
+    font-size: 0.85rem;
+  }
+  
+  .calendar-section h3 {
+    font-size: 1rem;
+  }
+  
+  .calendar-day {
+    min-height: 32px;
+    max-height: 32px;
+    font-size: 0.7rem;
+  }
+  
+  .weekday-header {
+    font-size: 0.7rem;
+    padding: 4px 0;
+  }
+  
+  .add-to-cart-btn {
+    padding: 12px 16px;
+    font-size: 1rem;
+  }
+  .page-header {
+    flex-direction: column;
+    gap: 15px;
+  }
+  
+  .cart-wrapper {
+    width: 100%;
+    justify-content: center;
+  }
+  .modal-header {
+    flex-direction: column;
+    gap: 15px;
+    align-items: flex-start;
+    padding-top: 30px;
+  }
+  
+  .modal-header h2 {
+    font-size: 1.5rem;
+  }
+  
+  .modal-cart-wrapper {
+    margin-right: 0;
+    align-self: flex-end;
+  }
+  
+  .close-btn {
+    top: 10px;
+    right: 10px;
+  }
+}

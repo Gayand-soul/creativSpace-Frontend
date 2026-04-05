@@ -1,0 +1,60 @@
+
+
+.cart-button {
+    position: relative;
+    background:  #010b61;
+    cursor: pointer;
+    padding: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #f7f4f4;
+    transition: color 0.2s ease;
+    width: 44px;
+    height: 44px;
+    border-radius: 50px;
+   
+}
+
+.cart-button:hover {
+    color: #f8e003;
+}
+
+.cart-icon {
+    width: 34px;
+    height: 34px;
+   
+}
+
+.badge {
+    position: absolute;
+    top: 0;
+    right: 0;
+    background-color: #d65905;
+    color: white;
+    font-size: 11px;
+    font-weight: 00;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+    transform: translate(25%, -25%);
+   
+}
+
+/* För mindre skärmar */
+@media (max-width: 640px) {
+    .cart-icon {
+        width: 20px;
+        height: 20px;
+    }
+    
+    .badge {
+        font-size: 10px;
+        min-width: 16px;
+        height: 16px;
+    }
+}

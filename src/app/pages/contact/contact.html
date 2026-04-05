@@ -1,0 +1,45 @@
+
+<div class="contact-container">
+  <!-- Jättestor guldskimrande rubrik -->
+  <h1 class="main-contact-title">CONTACT</h1>
+
+  <!-- Email sektion -->
+  <div class="contact-section">
+    <h2 class="section-title">Email</h2>
+    <p class="contact-detail">{{ contactInfo.email }}</p>
+  </div>
+
+  <!-- Telefon sektion -->
+  <div class="contact-section">
+    <h2 class="section-title">Telephone</h2>
+    <p class="contact-detail">{{ contactInfo.telephone }}</p>
+  </div>
+
+  <!-- Booking & Commercial Information -->
+  <div class="booking-section">
+    <h2 class="booking-title">Booking & Commercial Information</h2>
+    
+    <div class="info-columns">
+      <!-- Kolumn 1: Öppettider -->
+      <div class="column">
+        <h3 class="column-heading">Opening Hours</h3>
+        @for (hours of contactInfo.openingHours; track hours.day) {
+          <div class="hours-row">
+            <span class="day">{{ hours.day }}</span>
+            <span class="time">{{ hours.time }}</span>
+          </div>
+        }
+      </div>
+
+      <!-- Kolumn 2: Adress -->
+      <div class="column">
+        <h3 class="column-heading">Address</h3>
+        <p class="address-text">
+          {{ contactInfo.address.street }}<br>
+          {{ contactInfo.address.postal }}<br>
+          {{ contactInfo.address.country }}
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

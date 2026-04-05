@@ -1,0 +1,17 @@
+
+
+
+.admin-container {
+  background-color: #f9fafb;
+  min-height: 100vh;
+}
+.admin-header {
+  background-color: white;
+  padding: 1rem 2rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+canvas {
+  min-height: 200px;
+  max-height: 300px;
+}

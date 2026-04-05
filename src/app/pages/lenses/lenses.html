@@ -1,0 +1,147 @@
+<div class="lenses-page">
+  
+  <!-- Header med rubrik och cart-ikon -->
+  <div class="page-header">
+    <h1>Lenses</h1>
+    <div class="cart-wrapper">
+      <app-cart-icon></app-cart-icon>
+    </div>
+  </div>
+
+  <!--LADDAR-SKÄRM-->
+  @if (isLoading()) {
+    <div class="loading-container">
+      <div class="spinner"></div>
+      <p>Loading kameror...</p>
+    </div>
+  }
+  <!--DATA VISAS NÄR KLART -->
+  @else{
+
+    <div class="lenses-container">
+    @for (item of lenses(); track item.equip_id) {  <!-- Ändrat till equip_id -->
+      <div class="lens-card">
+        <!-- Left side: Image Gallery -->
+        <div class="image-gallery">
+          <div class="main-image">
+            <img [src]="selectedImages[item.id]" [alt]="item.title" (error)="onImageError($event, item.id)">
+          </div>
+          <div class="thumbnails">
+            @for (thumbnail of item.thumbnails; track $index) {  <!-- Ändrat till $index -->
+              <img 
+                [src]="thumbnail" 
+                [alt]="item.title"
+                [class.active]="selectedImages[item.id] === thumbnail"
+                (click)="selectImage(item.id, thumbnail)"
+                (error)="onImageError($event, item.id)">
+            }
+          </div>
+        </div>
+
+        <!-- Right side: Product Details -->
+        <div class="product-details">
+          <h2>{{ item.title }}</h2>
+          
+          <p class="description">{{ item.description }}</p>
+          
+          <div class="info-row">
+            <span class="label">Art Nr:</span>
+            <span class="value">{{ item.artNr }}</span>
+          </div>
+          
+          <div class="info-row">
+            <span class="label">Status:</span>
+            <span class="value" [class.available]="item.available" [class.hired]="!item.available">
+              {{ item.available ? 'Available to hire' : 'Currently hired' }}
+            </span>
+          </div>
+          
+          <div class="info-row price-row">
+            <span class="label">Rental price:</span>
+            <span class="price">{{ item.pricePerDay }} SEK/day</span>
+          </div>
+          
+          <!-- CALENDER Section för LENSES--------------- -->
+          <div class="calendar-section">
+            <h3>Select rental dates for {{ item.title }}:</h3>
+            <div class="calendar-container">
+              <div class="calendar-header">
+                <button class="nav-btn" (click)="previousMonth(item.id)">‹</button>
+                <span class="month-year">{{ getMonthYear(item.id) }}</span>
+                <button class="nav-btn" (click)="nextMonth(item.id)">›</button>
+              </div>
+
+              <div class="calendar-grid">
+                <div class="calendar-weekdays">
+                  @for (day of weekdays; track day) {
+                    <div class="weekday">{{ day }}</div>
+                  }
+                </div>
+
+                <div class="calendar-days">
+                  @for (day of calendarDaysMap[item.id]; track day.date) {
+                    <div
+                      class="calendar-day"
+                      [class.other-month]="!day.isCurrentMonth"
+                      [class.available]="day.status === 'available' && day.isCurrentMonth"
+                      [class.selected]="day.status === 'selected'"
+                      [class.booked]="day.status === 'booked'"
+                      [class.disabled]="!day.isCurrentMonth || day.status === 'booked' || day.status === 'disabled'"
+                      (click)="toggleDate(item.id, day)">
+                      <span class="day-number">{{ day.dayNumber }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+
+              <!-- Calendar LEGEND SECTION -->
+              <div class="calendar-legend">
+                <div class="legend-item">
+                  <span class="legend-color available"></span>
+                  <span>Available</span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-color selected"></span>
+                  <span>Selected</span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-color booked"></span>
+                  <span>Booked</span>
+                </div>
+              </div>
+
+              <!-- Visa sammanfattning om datum är valda -->
+              @if (getSelectedDates(item.id).length > 0) {
+                <div class="selected-dates-summary">
+                  <p><strong>Selected days:</strong> {{ getSelectedDates(item.id).length }}</p>
+                  <p><strong>Total price:</strong> {{ getTotalPrice(item.id) }} SEK</p>
+                </div>
+              }
+            </div> <!-- Stänger calendar-container -->
+          </div> <!-- Stänger calendar-section -->
+
+          <!-- ADD TO CART Section ------------------->
+          <button 
+            class="add-to-cart-btn" 
+            [disabled]="!item.available"
+            (click)="addToCart(item)">
+            {{ item.available ? 'Add to Cart' : 'Not Available' }}
+          </button>
+          
+          <div class="contact-section">
+            <hr>
+            <p class="contact-text">
+              For personal service, email us at <a href="mailto:info@gearrental.com">info@gearrental.com</a> 
+              or call <a href="tel:+461234567">+46 123 4567</a>
+            </p>
+          </div>
+        </div> <!-- Stänger product-details -->
+      </div> <!-- Stänger drone-card -->
+    } @empty {
+      <!--TOMT STATE - OM INGA KAMEROR FINNS -->
+      <p class="no-products">No Cameras found!</p>
+    }
+  </div> <!-- Stänger lenses-container -->
+  }
+  
+</div> <!-- Stänger lenses-page -->

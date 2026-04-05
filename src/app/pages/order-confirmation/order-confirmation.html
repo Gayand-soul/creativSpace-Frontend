@@ -1,0 +1,177 @@
+
+<div class="confirmation-page">
+  <!-- Success header -->
+  <div class="success-header">
+    <div class="success-icon">✅</div>
+    <h1>Thank You for Your Booking!</h1>
+    <p class="confirmation-message">
+      Your order has been confirmed. A confirmation has been sent to your email.
+    </p>
+  </div>
+
+  <!-- Order confirmation card -->
+  <div class="confirmation-card">
+    
+    <!-- Order info -->
+    <div class="order-info">
+      <div class="info-row">
+        <span class="info-label">Order Number:</span>
+        <span class="info-value order-number">{{ orderNumber }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Order Date:</span>
+        <span class="info-value">{{ formatDate(orderDate) }}</span>
+      </div>
+    </div>
+
+    <!-- Order details -->
+    <div class="order-details">
+      <h2>Order Details</h2>
+      
+      <div class="items-list">
+        @for (item of orderData?.items; track item.id) {
+          <div class="order-item">
+            <div class="item-info">
+              <span class="item-name">{{ item.equipmentName }}</span>
+              <span class="item-dates">
+                {{ formatDate(item.startDate) }} - {{ formatDate(item.endDate) }}
+              </span>
+              <span class="item-days">{{ item.selectedDays }} days</span>
+            </div>
+            <div class="item-price">{{ item.totalPrice }} SEK</div>
+          </div>
+        }
+      </div>
+
+      <!-- Totals -->
+      <div class="totals">
+        <div class="total-row">
+          <span>Subtotal:</span>
+          <span>{{ orderData?.subtotal }} SEK</span>
+        </div>
+        <div class="total-row">
+          <span>VAT (25%):</span>
+          <span>{{ orderData?.vat }} SEK</span>
+        </div>
+        <div class="total-row grand-total">
+          <span>Total:</span>
+          <span>{{ orderData?.total }} SEK</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Customer information -->
+    <div class="customer-info">
+      <h2>Customer Information</h2>
+      
+      <div class="info-grid">
+        <div class="info-group">
+          <span class="label">Name:</span>
+          <span class="value">{{ orderData?.customer?.firstName }} {{ orderData?.customer?.lastName }}</span>
+        </div>
+        <div class="info-group">
+          <span class="label">Email:</span>
+          <span class="value">{{ orderData?.customer?.email }}</span>
+        </div>
+        <div class="info-group">
+          <span class="label">Phone:</span>
+          <span class="value">{{ orderData?.customer?.phone }}</span>
+        </div>
+        <div class="info-group full-width">
+          <span class="label">Address:</span>
+          <span class="value">
+            {{ orderData?.customer?.address }}, 
+            {{ orderData?.customer?.zipCode }} 
+            {{ orderData?.customer?.city }}
+          </span>
+        </div>
+        @if (orderData?.customer?.message) {
+          <div class="info-group full-width">
+            <span class="label">Message:</span>
+            <span class="value">{{ orderData?.customer?.message }}</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Payment information -->
+    <div class="payment-info">
+      <h2>Payment Method</h2>
+      <div class="payment-details">
+        @switch (orderData?.paymentMethod) {
+          @case ('card') {
+            <span class="payment-icon">💳</span>
+            <span>Paid with Credit/Debit Card</span>
+          }
+          @case ('swish') {
+            <span class="payment-icon">📱</span>
+            <span>Paid with Swish</span>
+          }
+          @case ('invoice') {
+            <span class="payment-icon">📄</span>
+            <span>Invoice - due in 14 days</span>
+          }
+        }
+      </div>
+    </div>
+
+    <!-- Next steps -->
+    <div class="next-steps">
+      <h2>Next Steps</h2>
+      
+      <div class="steps-grid">
+        <div class="step-item">
+          <div class="step-icon">📍</div>
+          <div class="step-content">
+            <h3>Pickup Location</h3>
+            <p>Studio: Skånegatan 75<br>116 37 Stockholm</p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-icon">📅</div>
+          <div class="step-content">
+            <h3>Pickup Time</h3>
+            <p>{{ getPickupDate() }}</p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-icon">📧</div>
+          <div class="step-content">
+            <h3>Confirmation Sent</h3>
+            <p>Check your email for details<br>SMS confirmation sent</p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-icon">🔑</div>
+          <div class="step-content">
+            <h3>What to Bring</h3>
+            <p>ID and order confirmation<br>Payment card (if not prepaid)</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="action-buttons">
+      <button class="print-btn" (click)="printConfirmation()">
+        🖨️ Print Confirmation
+      </button>
+      
+      <button class="bookings-btn" (click)="goToMyBookings()">
+        View My Bookings →
+      </button>
+    </div>
+
+    <!-- Help section -->
+    <div class="help-section">
+      <p>
+        Questions about your booking? Contact us at 
+        <a href="mailto:support@gearrental.com">support@gearrental.com</a> 
+        or call <a href="tel:+461234567">+46 123 4567</a>
+      </p>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,183 @@
+<div class="lights-page">
+ 
+  <!-- Header med rubrik och cart-ikon (för översiktsvyn) -->
+  <div class="page-header">
+    <h1>Flashes & Lights</h1>
+    <div class="cart-wrapper">
+      <app-cart-icon></app-cart-icon>
+    </div>
+  </div>
+
+  <!--LADDAR-SKÄRM-->
+  @if (isLoading()) {
+    <div class="loading-container">
+      <div class="spinner"></div>
+      <p>Loading kameror...</p>
+    </div>
+  }
+
+  <!--DATA VISAS NÄR KLART -->
+  @else {
+
+    <!-- Översiktsgrid med alla produkter -->
+  <div class="lights-grid">
+    @for (item of lightItems(); track item.equip_id) {
+      <div class="light-thumbnail-card">
+        <img
+          [src]="item.image"
+          [alt]="item.title"
+          (click)="openDetailView(item)"
+          class="clickable-thumbnail"
+          (error)="$event.target.src = PLACEHOLDER"
+        />
+        <div class="card-info">
+          <h3>{{ item.title }}</h3>
+          <p class="thumbnail-price">{{ item.pricePerHour }} SEK/hour</p>
+        </div>
+      </div>
+    } @empty {
+      <!--TOMT STATE - OM INGA KAMEROR FINNS -->
+      <p class="no-products">No Cameras found!</p>
+    }
+  </div>
+
+  <!-- Detaljvy Modal -->
+  @if (selectedItem) {
+    <div class="modal-overlay" (click)="closeDetailView()">
+      <div class="modal-content" (click)="$event.stopPropagation()">
+        
+        <!-- Modal Header med titel och cart-ikon -->
+        <div class="modal-header">
+          <h2>{{ selectedItem.title }}</h2>
+          <div class="modal-cart-wrapper">
+            <app-cart-icon></app-cart-icon>
+          </div>
+          <button class="close-btn" (click)="closeDetailView()">×</button>
+        </div>
+
+        <div class="detail-container">
+          <!-- Vänster: Bild -->
+          <div class="detail-image-section">
+            <div
+              class="detail-main-image"
+              [class.zoomed]="isImageZoomed"
+              (click)="toggleImageZoom()"
+            >
+              <img [src]="selectedItem.image" [alt]="selectedItem.title" />
+              @if (!isImageZoomed) {
+                <div class="zoom-hint">Click to zoom</div>
+              }
+            </div>
+          </div>
+
+          <!-- Höger: Information och kalender -->
+          <div class="detail-info-section">
+            
+            <!-- Information om produkten -->
+            <div class="info-block">
+              <p class="description">{{ selectedItem.description }}</p>
+
+              <div class="info-row">
+                <span class="label">Art Nr:</span>
+                <span class="value">{{ selectedItem.artNr }}</span>
+              </div>
+
+              <div class="info-row">
+                <span class="label">Status:</span>
+                <span
+                  class="value"
+                  [class.available]="selectedItem.available"
+                  [class.hired]="!selectedItem.available"
+                >
+                  {{ selectedItem.available ? 'Available to hire' : 'Currently hired' }}
+                </span>
+              </div>
+
+              <div class="info-row price-row">
+                <span class="label">Price:</span>
+                <span class="price">{{ selectedItem.pricePerHour }} SEK/hour</span>
+              </div>
+            </div>
+
+            <!-- Kalender -->
+            <div class="calendar-section">
+              <h3>Select Rental Dates</h3>
+
+              <div class="calendar-header">
+                <button (click)="previousMonth()" class="nav-btn">‹</button>
+                <span class="month-name">{{ getMonthName() }}</span>
+                <button (click)="nextMonth()" class="nav-btn">›</button>
+              </div>
+
+              <div class="calendar-grid">
+                <div class="weekday-header">Mon</div>
+                <div class="weekday-header">Tue</div>
+                <div class="weekday-header">Wed</div>
+                <div class="weekday-header">Thu</div>
+                <div class="weekday-header">Fri</div>
+                <div class="weekday-header">Sat</div>
+                <div class="weekday-header">Sun</div>
+
+                @for (day of calendarDays; track day.dateStr || $index) {
+                  <div
+                    class="calendar-day"
+                    [class.other-month]="!day.isCurrentMonth"
+                    [class.booked]="day.isBooked"
+                    [class.selected]="day.isSelected"
+                    [class.past]="day.isPast"
+                    [class.disabled]="day.isBooked || day.isPast || !day.isCurrentMonth"
+                    (click)="toggleDate(day)"
+                  >
+                    {{ day.day }}
+                  </div>
+                }
+              </div>
+
+              <div class="calendar-legend">
+                <div class="legend-item">
+                  <span class="legend-box available"></span>
+                  <span>Available</span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-box selected"></span>
+                  <span>Selected</span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-box booked"></span>
+                  <span>Booked</span>
+                </div>
+              </div>
+
+              @if (selectedDates.length > 0) {
+                <div class="selected-dates-summary">
+                  <p><strong>Selected days:</strong> {{ selectedDates.length }}</p>
+                  <p><strong>Total price:</strong> {{ getTotalPrice() }} SEK</p>
+                </div>
+              }
+            </div>
+
+            <!-- ADD TO CART Section -->
+            <button
+              class="add-to-cart-btn"
+              [disabled]="!selectedItem.available || selectedDates.length === 0"
+              (click)="addToCart(selectedItem)">
+              {{ selectedDates.length > 0 ? 'Add to Cart' : 'Select dates first' }}
+            </button>
+
+            <div class="contact-section">
+                <hr>
+                <p class="contact-text">
+                  For personal service, email us at <a href="mailto:info@gearrental.com">info@gearrental.com</a> 
+                  or call <a href="tel:+461234567">+46 123 4567</a>
+                </p>
+            </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+
+  }<!-- Stänger @else -->
+
+</div><!-- Stänger lights-page -->

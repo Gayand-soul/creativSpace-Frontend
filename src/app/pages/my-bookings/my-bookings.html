@@ -1,0 +1,164 @@
+<div class="bg-white min-h-screen text-gray-800 p-4 md:p-6">
+  <h1 class="text-2xl md:text-3xl font-bold text-blue-900 mb-2">My Bookings</h1>
+  <h3 class="text-base md:text-lg text-gray-500 mb-6">All Equipment & Studio</h3>
+
+  <!-- Cancel Selected button (only shown if any selected) -->
+  <div class="mb-4 flex justify-between items-center">
+    <div>
+      @if (selectedBookings.size > 0) {
+        <button (click)="cancelSelected()"
+                [disabled]="cancelLoading"
+                class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded">
+          Cancel Selected ({{ selectedBookings.size }})
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (loading) {
+    <div class="text-center py-10 text-sm md:text-base">Loading...</div>
+  } @else {
+    @if (bookings.length === 0) {
+      <div class="text-center py-10 text-gray-500 text-sm md:text-base">
+        You have no bookings yet.
+      </div>
+    } @else {
+      <div class="overflow-x-auto -mx-4 md:mx-0">
+        <table class="min-w-full bg-white border border-gray-200 text-xs md:text-sm">
+          <thead class="bg-green-100">
+            <tr>
+              <th class="px-2 md:px-4 py-2 text-center w-8 md:w-10">
+                <input type="checkbox" (change)="toggleSelectAll($event)" [checked]="allSelected">
+              </th>
+              <th class="px-4 py-2 text-left">Product</th>
+              <th class="px-4 py-2 text-left whitespace-nowrap">Performed Date</th>
+              <th class="px-4 py-2 text-left">Start Date - End Date</th>
+              <th class="px-4 py-2 text-right">Subtotal</th>
+              <th class="px-4 py-2 text-right">VAT (25%)</th>
+              <th class="px-4 py-2 text-right">Total</th>
+              <th class="px-4 py-2 text-center">Status</th>
+              <th class="px-4 py-2 text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (booking of bookings; track booking.bookingId) {
+              <tr class="border-b border-gray-200 hover:bg-gray-50">
+
+                <!--Checkbox -->
+                <td class="px-2 md:px-4 py-2 text-center">
+                  <input type="checkbox"
+                         [disabled]="!canCancel(booking)"
+                         [checked]="isSelected(booking.bookingId)"
+                         (change)="toggleSelection(booking.bookingId)">
+                </td>
+
+                <!--Product Name -->
+                <td class="px-2 md:px-4 py-2">
+                  @if (booking.items && booking.items.length) {
+                    @for (item of booking.items; track item.name) {
+                      <div>{{ item.name }} (x{{ item.quantity }})</div>
+                    }
+                  } @else {
+                    <div>{{ booking.resource_name || 'Studio booking' }}</div>
+                  }
+                </td>
+
+                <!--Booking performed DAte -->
+                <td class="px-2 md:px-4 py-2 whitespace-nowrap text-gray-600"> 
+                  {{ booking.createdAt | date:'yyyy-MM-dd' }}
+                </td>
+
+                <!--Start/End Booking Dates -->
+                <td class="px-2 md:px-4 py-2 whitespace-nowrap">
+                  {{ booking.startDate | date:'yyyy-MM-dd' }} – {{ booking.endDate | date:'yyyy-MM-dd' }}
+                </td>
+
+                <!-- SUBTotal-->
+                <td class="px-2 md:px-4 py-2 text-right whitespace-nowrap">
+                  {{ getTotals(booking).subtotal | number:'1.2-2' }} kr
+                </td>
+
+                <!--VAT -->
+                <td class="px-2 md:px-4 py-2 text-right whitespace-nowrap">
+                  {{ getTotals(booking).vat | number:'1.2-2' }} kr
+                </td>
+
+                <!--Total price-->
+                <td class="px-4 py-2 text-right font-semibold">
+                  {{ getTotals(booking).total | number:'1.2-2' }} kr
+                </td>
+
+                <!--Status-->
+                <td class="px-2 md:px-4 py-2 text-center">
+                  <span [ngClass]="{
+                    'text-green-600': booking.status === 'confirmed',
+                    'text-yellow-600': booking.status === 'pending',
+                    'text-red-600': booking.status === 'cancelled',
+                    'text-gray-600': booking.status === 'returned'
+                  }">
+                    {{ booking.status | uppercase }}
+                  </span>
+                </td>
+
+                <!--Buttons Cancel, Invoice -->
+                <td class="px-4 md:px-4 py-2 text-center">
+                  @if (canCancel(booking)) {
+                    <button (click)="cancelBooking(booking.bookingId)"
+                            class="bg-red-500 hover:bg-red-700 text-white font-bold py-1 px-5 rounded text-sm mr-2">
+                      Cancel
+                    </button>
+                  }
+                  <button (click)="openInvoice(booking)"
+                          class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-1 px-5 rounded text-sm">
+                    Invoice
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+
+  <!-- Contact support -->
+  <div class="mt-8 text-center text-sm md:text-base">
+    <a routerLink="/contact" class="text-blue-600 hover:underline">Contact support</a>
+  </div>
+
+  <!-- Modal View -->
+    @if (showInvoiceModal && selectedBooking) {
+        <div class="fixed inset-0 bg-black bg-opacity-50 flex items-end md:items-center justify-center z-50 p-0 md:p-4"> 
+          <div class="bg-white rounded-t-2xl md:rounded-lg shadow-xl w-full md:max-w-2xl max-h-[90vh] overflow-y-auto p-5 md:p-6 relative"> 
+
+            <button (click)="closeModal()" class="absolute top-3 right-3 text-gray-500 hover:text-gray-700 text-xl leading-none">✕</button> 
+            <h2 class="text-xl md:text-2xl font-bold mb-4 text-blue-900">Invoice / Receipt</h2> 
+            <div class="space-y-3 text-sm md:text-base"> 
+              <div><strong>Booking ID:</strong> {{ selectedBooking.bookingId }}</div>
+              <div><strong>Dates:</strong> {{ selectedBooking.startDate | date }} – {{ selectedBooking.endDate | date }}</div>
+              <div><strong>Items:</strong></div>
+              <ul class="list-disc ml-6 text-sm md:text-base"> 
+                @if (selectedBooking.items && selectedBooking.items.length) {
+                  @for (item of selectedBooking.items; track item.name) {
+                    <li>{{ item.name }} x {{ item.quantity }} @ {{ (item.pricePerDay || 0) | number:'1.2-2' }} kr/day</li>
+                  }
+                } @else {
+                  <li>{{ selectedBooking.resource_name || 'Studio booking' }}</li>
+                }
+              </ul>
+              <div class="border-t pt-2 mt-2 text-sm md:text-base"> 
+                <div><strong>Subtotal:</strong> {{ getTotals(selectedBooking).subtotal | number:'1.2-2' }} kr</div>
+                <div><strong>VAT (25%):</strong> {{ getTotals(selectedBooking).vat | number:'1.2-2' }} kr</div>
+                <div class="font-bold"><strong>Total:</strong> {{ getTotals(selectedBooking).total | number:'1.2-2' }} kr</div>
+              </div>
+            </div>
+            <div class="mt-6 text-right">
+              <button (click)="closeModal()" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded text-sm md:text-base"> 
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+        }
+  </div>
+  

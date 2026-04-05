@@ -1,0 +1,102 @@
+<div class="cart-page">
+  <h1>Your Cart</h1>
+
+  <!-- Show if cart is empty -->
+  @if (cart().items.length === 0) {
+    <div class="empty-cart">
+      <p>Your cart is empty</p>
+      <button class="continue-shopping-btn" (click)="continueShopping()">
+        Continue Shopping
+      </button>
+    </div>
+  } @else {
+    <!-- Full cart content -->
+    <div class="cart-content">
+      
+      <!-- List of items -->
+      <div class="cart-items">
+        @for (item of cart().items; track item.id) {
+          <div class="cart-item">
+            
+            <!-- Image (if exists) 
+            <div class="item-image">
+              @if (item.image) {
+                <img [src]="item.image" [alt]="item.equipmentName">
+              } @else {
+                <div class="no-image"></div>
+              }
+            </div>-->
+            
+            <!-- Item information -->
+            <div class="item-details">
+              <h3>{{ item.equipmentName }}</h3>
+              
+              <div class="item-pricing">
+                <span class="price-per-day">{{ item.pricePerDay }} SEK/day</span>
+              </div>
+              
+              <div class="item-dates">
+                <span>{{ formatDate(item.startDate) }} - {{ formatDate(item.endDate) }}</span>
+              </div>
+              
+              <div class="item-days">
+                <label>Number of days:</label>
+                <input 
+                  type="number" 
+                  [value]="item.selectedDays"
+                  (change)="updateDays(item.id, +$event.target.value)"
+                  min="1"
+                  class="days-input"
+                >
+              </div>
+            </div>
+            
+            <!-- Price and remove button -->
+            <div class="item-total">
+              <div class="total-price">{{ item.totalPrice }} SEK</div>
+              <button class="remove-btn" (click)="removeItem(item.id)">✕</button>
+            </div>
+          </div>
+        }
+      </div>
+      
+      <!-- Summary -->
+      <div class="cart-summary">
+        <h3>Order Summary</h3>
+        
+        <div class="summary-row">
+          <span>Subtotal:</span>
+          <span>{{ cart().subtotal }} SEK</span>
+        </div>
+        
+        <div class="summary-row">
+          <span>VAT (25%):</span>
+          <span>{{ cart().vat }} SEK</span>
+        </div>
+        
+        <div class="summary-row total">
+          <span>Total:</span>
+          <span>{{ cart().total }} SEK</span>
+        </div>
+        
+        <!-- Buttons -->
+        <div class="cart-actions">
+          <button class="continue-shopping-btn" (click)="continueShopping()">
+            ← Continue Shopping
+          </button>
+          
+          <button class="clear-cart-btn" (click)="clearCart()">
+            Clear Cart
+          </button>
+          
+          <button 
+            class="checkout-btn" 
+            (click)="goToCheckout()"
+            [disabled]="cart().items.length === 0">
+            Proceed to Checkout →
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

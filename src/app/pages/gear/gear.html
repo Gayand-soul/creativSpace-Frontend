@@ -1,0 +1,37 @@
+<div class="gear-page">
+
+  <!-- Header med rubrik och cart-ikon -->
+  <div class="page-header">
+    <h1>Gear</h1>
+
+    <!-- Cart-ikonen här -->
+    <div class="cart-wrapper">
+      <app-cart-icon></app-cart-icon>
+    </div>
+  </div>
+  
+  
+  <div class="cards-container">
+    @for (card of cards; track card.title) {
+      <div class="card" (click)="navigateToCategory(card)" [class.clickable]="card.route">
+        <h2>{{ card.title }}</h2>
+        
+        @if (card.description) {
+          <p class="description">{{ card.description }}</p>
+        }
+        
+        @if (card.images) {
+          <div class="images-grid">
+            @for (image of card.images; track image) {
+              <img [src]="image" [alt]="card.title">
+            }
+          </div>
+        }
+        
+        @if (card.footerText) {
+          <p class="footer-text">{{ card.footerText }}</p>
+        }
+      </div>
+    }
+  </div>
+</div>

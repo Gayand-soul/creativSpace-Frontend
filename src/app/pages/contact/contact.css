@@ -1,0 +1,195 @@
+
+.contact-container {
+  min-height: 100vh;
+  background: #fffdfd; /* Mörkgrå bakgrund #0a0a0a*/
+  padding: 0 2rem 4rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Jättestor guldskimrande rubrik */
+.main-contact-title {
+  font-size: 15rem;
+  font-weight: 100;
+  letter-spacing: 0.3rem;
+  margin-top: 200px;
+  margin-bottom: 4rem;
+  text-align: center;
+  
+  /* Guldskimmer effekt */
+  background: linear-gradient(
+    45deg,
+    #d4af37 0%,
+    #f9e79f 25%,
+    #d4af37 50%,
+    #f3e304 75%,
+    #d4af37 100%
+  );
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  
+  /* Animera skimret */
+  animation: shimmer 3s ease-in-out infinite;
+  
+  /* Lägg till skugga för extra effekt */
+  filter: drop-shadow(0 0 20px rgba(212, 175, 55, 0.5));
+}
+
+@keyframes shimmer {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+/* Email & Telefon sektioner */
+.contact-section {
+  text-align: center;
+  margin-bottom: 3rem;
+  width: 100%;
+  max-width: 600px;
+}
+
+.section-title {
+  font-size: 4rem;
+  color: rgb(102, 102, 101); /* original = white */
+  font-weight: 100;
+  margin-bottom: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1rem;
+}
+
+.contact-detail {
+  font-size: 2.3rem;
+  color: rgb(78, 78, 78); /* original = white */
+  margin: 0;
+  font-weight: 300;
+}
+
+/* Booking sektion */
+.booking-section {
+  margin-top: 5rem;
+  width: 100%;
+  max-width: 900px;
+}
+
+.booking-title {
+  font-size: 2.5rem;
+  color: rgb(65, 53, 2); /* original = white */
+  text-align: center;
+  margin-bottom: 3rem;
+  font-weight: 300;
+  letter-spacing: 0.1rem;
+}
+
+/* Två kolumner */
+.info-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  margin-top: 2rem;
+  margin-left: 10rem;
+
+}
+
+.column {
+  color: rgb(245, 188, 2);/* original = white */
+}
+
+.column-heading {
+  font-size: 1.5rem;
+  margin-bottom: 1.5rem;
+  color: rgb(245, 188, 2); /* Guldfärg */
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1rem;
+}
+
+/* Öppettider styling */
+.hours-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.hours-row:last-child {
+  border-bottom: none;
+}
+
+.day {
+  font-size: 1.1rem;
+  font-weight: 400;
+}
+
+.time {
+  font-size: 1.1rem;
+  color: #d4af37;
+  font-weight: 500;
+}
+
+/* Adress styling */
+.address-text {
+  font-size: 1.2rem;
+  line-height: 2;
+  margin: 0;
+  font-weight: 400;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .main-contact-title {
+    font-size: 4rem;
+    margin-top: 100px;
+  }
+  
+  .info-columns {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+  
+  .booking-title {
+    font-size: 1.8rem;
+  }
+  
+  .section-title {
+    font-size: 1.5rem;
+  }
+  
+  .contact-detail {
+    font-size: 1.1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .contact-container {
+    padding: 0 1rem 3rem 1rem;
+  }
+  
+  .main-contact-title {
+    font-size: 3rem;
+    margin-top: 80px;
+    letter-spacing: 0.15rem;
+  }
+  
+  .booking-title {
+    font-size: 1.5rem;
+  }
+  .info-columns {
+    text-align: left;
+    padding-left: 5rem;
+  }
+
+  .column {
+    text-align: left;
+  }
+  .hours-row {
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+}

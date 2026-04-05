@@ -1,0 +1,129 @@
+
+.notification-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 400px;
+    
+}
+
+.notification {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    animation: slideIn 0.3s ease;
+    border-left: 4px solid transparent;
+}
+
+/* Typspecifika färger */
+.notification-success {
+    background-color: #024a18;
+    color: #f7f4f4;
+}
+
+.notification-error {
+    background-color:  #9c0404;
+     color: #f7f4f4;
+}
+
+.notification-warning {
+    background-color:  #f59e0b;
+    color: #4d4d4d;
+}
+
+.notification-info {
+    background-color:  #020e50;
+     color: #f7f4f4;
+}
+
+.notification-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+}
+
+.notification-icon {
+    font-size: 18px;
+}
+
+.notification-message {
+    font-size: 14px;
+    color: #f9fafb;
+    word-break: break-word;
+}
+
+.notification-action {
+    background: transparent;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 12px;
+    cursor: pointer;
+    margin-left: 8px;
+    font-weight: 500;
+}
+
+.notification-success .notification-action {
+    color: #115202;
+}
+
+.notification-error .notification-action {
+    color: #870404;
+}
+
+.notification-warning .notification-action {
+    color: #f59e0b;
+}
+
+.notification-info .notification-action {
+    color: #053076;
+}
+
+.notification-action:hover {
+    opacity: 0.8;
+}
+
+.notification-close {
+    background: transparent;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+    color: #f7f8fb;
+    padding: 4px;
+    margin-left: 8px;
+}
+
+.notification-close:hover {
+    color: #1f2937;
+}
+
+/* Animation */
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* Responsiv design */
+@media (max-width: 640px) {
+    .notification-container {
+        top: 10px;
+        right: 10px;
+        left: 10px;
+        max-width: none;
+    }
+}

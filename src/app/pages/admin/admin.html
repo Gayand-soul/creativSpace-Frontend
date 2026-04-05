@@ -1,0 +1,317 @@
+<div class="admin-container p-6 bg-gray-100 min-h-screen">
+  <!-- Header Section -->
+  <div class="admin-header bg-white rounded-lg shadow p-4 flex flex-wrap justify-between items-center mb-6">
+    <h3 class="text-2xl font-semibold text-gray-800">
+      {{ greeting }}, {{ adminName }}!
+    </h3>
+    <div class="search-bar flex items-center">
+      <input type="text" placeholder="Search..." 
+            [(ngModel)]="searchTerm"
+             class="border border-gray-300 rounded-l px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+      <button class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-2 rounded-r">
+        🔍
+      </button>
+    </div>
+    <div class="date text-gray-600">
+      {{ today }}
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <!-- Card: Total Revenue -->
+    <div class="bg-white rounded-lg shadow p-4">
+      <div class="text-gray-500 text-sm">Total Revenue</div>
+      <div class="text-2xl font-bold text-green-600">
+        <ng-container *ngIf="!loading">{{ stats.totalRevenue | number:'1.2-2' }} kr</ng-container>
+        <ng-container *ngIf="loading">...</ng-container>
+      </div>
+    </div>
+    <!-- Card: Total Bookings -->
+    <div class="bg-white rounded-lg shadow p-4">
+      <div class="text-gray-500 text-sm">Total Bookings</div>
+      <div class="text-2xl font-bold text-blue-600">
+        <ng-container *ngIf="!loading">{{ stats.totalBookings }}</ng-container>
+        <ng-container *ngIf="loading">...</ng-container>
+      </div>
+    </div>
+    <!-- Card: Pending Orders -->
+    <div class="bg-white rounded-lg shadow p-4">
+      <div class="text-gray-500 text-sm">Pending Orders</div>
+      <div class="text-2xl font-bold text-yellow-600">
+        <ng-container *ngIf="!loading">{{ stats.pendingOrders }}</ng-container>
+        <ng-container *ngIf="loading">...</ng-container>
+      </div>
+    </div>
+    <!-- Card: Cancelled Orders -->
+    <div class="bg-white rounded-lg shadow p-4">
+      <div class="text-gray-500 text-sm">Cancelled Orders</div>
+      <div class="text-2xl font-bold text-red-600">
+        <ng-container *ngIf="!loading">{{ stats.cancelledOrders }}</ng-container>
+        <ng-container *ngIf="loading">...</ng-container>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart Cards (centered) -->
+  <div class="flex justify-center mb-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl w-full">
+      <!-- Bar Chart Card -->
+      <div class="bg-white rounded-lg shadow p-4">
+        <div class="text-gray-500 text-sm mb-2">Bookings by Status</div>
+        <canvas #barChartCanvas class="w-full h-40"></canvas>
+      </div>
+      <!-- Pie Chart Card -->
+      <div class="bg-white rounded-lg shadow p-4">
+        <div class="text-gray-500 text-sm mb-2">Revenue by Category</div>
+        <canvas #pieChartCanvas class="w-full h-40"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Bookings Section -->
+  <div class="bg-white rounded-lg shadow p-4 mb-6">
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="text-xl font-semibold text-gray-800">Recent booking list</h3>
+      <div class="filter-dropdown">
+        <select [(ngModel)]="filterRange" (ngModelChange)="onRangeChange()" 
+                class="border border-gray-300 rounded px-3 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="today">Today</option>
+          <option value="week">Last week</option>
+          <option value="month">Last month</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="min-w-full bg-white border border-gray-200">
+        <thead class="bg-gray-100">
+          <tr>
+            <th class="px-4 py-2 text-left">Booking ID</th>
+            <th class="px-4 py-2 text-left">Customer Name</th>
+            <th class="px-4 py-2 text-left">Email</th>
+            <th class="px-4 py-2 text-left">Resource Name</th>
+            <th class="px-4 py-2 text-left">Type</th>
+            <th class="px-4 py-2 text-left">Status</th>
+           </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let booking of filteredBookings" class="border-b border-gray-200 hover:bg-gray-50">
+            <td class="px-4 py-2">{{ booking.id }}</td>
+            <td class="px-4 py-2">{{ booking.customer_name }}</td>
+            <td class="px-4 py-2">{{ booking.email }}</td>
+            <td class="px-4 py-2">{{ booking.resource_name }}</td>
+            <td class="px-4 py-2">{{ booking.type }}</td>
+            <td class="px-4 py-2">
+              <span [ngClass]="{
+                'text-green-600': booking.status === 'confirmed',
+                'text-yellow-600': booking.status === 'pending',
+                'text-red-600': booking.status === 'cancelled'
+              }">
+                {{ booking.status | uppercase }}
+              </span>
+            </td>
+          </tr>
+          <tr *ngIf="recentBookings.length === 0 && !loadingRecent">
+            <td colspan="6" class="text-center py-4 text-gray-500">No bookings found</td>
+          </tr>
+          <tr *ngIf="loadingRecent">
+            <td colspan="6" class="text-center py-4 text-gray-500">Loading...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Equipment/Studio changes (editable bookings) -->
+  <div class="bg-white rounded-lg shadow p-4">
+    <h3 class="text-xl font-semibold text-gray-800 mb-4">Equipment/Studio changes</h3>
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-full bg-white border border-gray-200">
+        <thead class="bg-gray-100">
+          <tr>
+            <th class="px-4 py-2 text-center w-10">
+              <input type="checkbox" (change)="toggleSelectAll($event)" [checked]="editableBookings.length > 0 && selectedBookingIds.size === editableBookings.length">
+            </th>
+            <th class="px-4 py-2 text-left">Name</th>
+            <th class="px-4 py-2 text-left">Booking ID</th>
+            <th class="px-4 py-2 text-left">Type</th>
+            <th class="px-4 py-2 text-left">Start Date</th>
+            <th class="px-4 py-2 text-left">End Date</th>
+            <th class="px-4 py-2 text-left">User Name</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let booking of editableBookings" class="border-b border-gray-200 hover:bg-gray-50"
+              [class.bg-blue-100]="editingBooking && editingBooking.id === booking.id">
+            <td class="px-4 py-2 text-center">
+              <input type="checkbox" [checked]="isBookingSelected(booking)" (change)="toggleBookingSelection(booking)">
+            </td>
+            <td class="px-4 py-2">{{ booking.resource_name || '-' }}</td>
+            <td class="px-4 py-2">{{ booking.id }}</td>
+            <td class="px-4 py-2">{{ booking.type | uppercase }}</td>
+            <td class="px-4 py-2">
+              <ng-container *ngIf="editingBooking && editingBooking.id === booking.id; else displayStart">
+                <input type="date" [(ngModel)]="editingBooking.start_date" class="border rounded px-2 py-1 w-full">
+              </ng-container>
+              <ng-template #displayStart>{{ booking.start_date | date:'yyyy-MM-dd' }}</ng-template>
+            </td>
+            <td class="px-4 py-2">
+              <ng-container *ngIf="editingBooking && editingBooking.id === booking.id; else displayEnd">
+                <input type="date" [(ngModel)]="editingBooking.end_date" class="border rounded px-2 py-1 w-full">
+              </ng-container>
+              <ng-template #displayEnd>{{ booking.end_date | date:'yyyy-MM-dd' }}</ng-template>
+            </td>
+            <td class="px-4 py-2">{{ booking.customer_name || '-' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Buttons with relative positioning for the modal -->
+    <div class="flex justify-end space-x-2 mt-4 relative">
+      <button (click)="openCreateModal()"
+              class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+        <!-- 🔵 NEW: Create Booking button -->
+        + Create Booking
+      </button>
+      <button (click)="editBooking()" class="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-4 rounded">Edit</button>
+      <button (click)="saveBooking()" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded">Save</button>
+      <div class="relative">
+        <button (click)="deleteSelectedBookings()" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded">Delete</button>
+        
+        <!-- Delete Confirmation Modal – small card on the right -->
+        <div *ngIf="showDeleteConfirm()" class="absolute right-0 mt-2 w-74 h-38 bg-white
+         rounded-lg shadow-lg p-3 z-8 border border-gray-200">
+          <h3 class="text-lg font-semibold mb-2">Confirm Deletion</h3>
+          <p class="mb-2">Are you sure you want to delete {{ pendingDeleteCount }} booking(s)?</p>
+          <div class="flex justify-end space-x-1 mt-1">
+            <button (click)="showDeleteConfirm.set(false)" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-1 px-3 
+            rounded text-sm">
+              Cancel
+            </button>
+            <button (click)="performDelete()" class="bg-red-500 hover:bg-red-600 text-white font-bold py-1 px-3 rounded text-sm">
+              Delete
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🔵 NEW: CREATE BOOKING MODAL -->
+<div *ngIf="showCreateModal()"
+     class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+  
+  <!-- Modal container: fast width 600px, height 650px, scroll vid behov -->
+  <div class="bg-white rounded-lg shadow-xl w-[600px] h-[650px] overflow-y-auto p-6 relative">
+
+    <!-- Stängningsknapp -->
+    <button (click)="closeCreateModal()"
+            class="absolute top-3 right-3 text-gray-500 hover:text-gray-700 text-xl leading-none">✕</button>
+
+    <h2 class="text-2xl font-bold mb-6 text-blue-900">Create New Booking</h2>
+
+    <!-- Booking Type -->
+    <div class="mb-4">
+      <label class="block text-sm font-semibold text-gray-700 mb-1">Booking Type</label>
+      <select [(ngModel)]="newBooking.booking_type"
+              (ngModelChange)="onBookingTypeChange()"
+              class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <option value="equipment">Equipment</option>
+        <option value="studio">Studio</option>
+      </select>
+    </div>
+
+    <!-- Resource (Equipment eller Studio) -->
+    <div class="mb-4">
+      <label class="block text-sm font-semibold text-gray-700 mb-1">
+        {{ newBooking.booking_type === 'equipment' ? 'Equipment' : 'Studio' }}
+      </label>
+      <select [(ngModel)]="newBooking.resource_id"
+              class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <option value="">-- Select --</option>
+        <option *ngFor="let r of availableResources" [value]="r.id">
+          {{ r.name || r.studio_name || r.equipment_name || r.id }}
+        </option>
+      </select>
+    </div>
+
+    <!-- Start- och slutdatum -->
+    <div class="mb-4 grid grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-1">Start Date</label>
+        <input type="date" [(ngModel)]="newBooking.start_date"
+               class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-1">End Date</label>
+        <input type="date" [(ngModel)]="newBooking.end_date"
+               class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+      </div>
+    </div>
+
+    <!-- Quantity (endast equipment) -->
+    <div class="mb-4" *ngIf="newBooking.booking_type === 'equipment'">
+      <label class="block text-sm font-semibold text-gray-700 mb-1">Quantity</label>
+      <input type="number" [(ngModel)]="newBooking.quantity" min="1"
+             class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+    </div>
+
+    <!-- Customer: radio toggle (manuell / från lista) -->
+    <div class="mb-3">
+      <label class="block text-sm font-semibold text-gray-700 mb-2">Customer</label>
+      <div class="flex items-center gap-4 mb-3">
+        <label class="flex items-center gap-1 text-sm cursor-pointer">
+          <input type="radio" [value]="true" [(ngModel)]="useManualCustomer"> Enter manually
+        </label>
+        <label class="flex items-center gap-1 text-sm cursor-pointer">
+          <input type="radio" [value]="false" [(ngModel)]="useManualCustomer"> Select from list
+        </label>
+      </div>
+
+      <!-- Manuella fält (namn + e-post) -->
+      <div *ngIf="useManualCustomer" class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs text-gray-600 mb-1">Name</label>
+          <input type="text" [(ngModel)]="newBooking.manual_name" placeholder="Full name"
+                 class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div>
+          <label class="block text-xs text-gray-600 mb-1">Email</label>
+          <input type="email" [(ngModel)]="newBooking.manual_email" placeholder="email@example.com"
+                 class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+      </div>
+
+      <!-- Välj kund från lista (samma stil som övriga fält) -->
+      <div *ngIf="!useManualCustomer">
+        <label class="block text-sm font-semibold text-gray-700 mb-1">Select Customer</label>
+        <select [(ngModel)]="newBooking.user_id"
+                class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="">-- Select --</option>
+          <option *ngFor="let u of availableUsers" [value]="u.userid">
+            {{ u.full_name }} ({{ u.email }})
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Knappar: Avbryt / Skapa -->
+      <div class="flex justify-end gap-2 mt-6">
+        <button (click)="closeCreateModal()"
+                class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded">
+          Cancel
+        </button>
+        <button (click)="submitCreateBooking()"
+                [disabled]="createLoading"
+                class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded disabled:opacity-50">
+          {{ createLoading ? 'Creating...' : 'Create Booking' }}
+        </button>
+      </div>
+
+    </div>
+  </div>
+  <!-- 🔵 END: CREATE BOOKING MODAL -->
+
+</div>

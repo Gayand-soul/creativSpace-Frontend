@@ -1,0 +1,31 @@
+<div class="notification-container">
+  @for (notification of notifications$ | async; track notification.id) {
+    <div class="notification"
+         [class.notification-success]="notification.type === 'success'"
+         [class.notification-error]="notification.type === 'error'"
+         [class.notification-warning]="notification.type === 'warning'"
+         [class.notification-info]="notification.type === 'info'">
+      
+      <div class="notification-content">
+        <!-- Icon baserat på typ -->
+        <span class="notification-icon"></span>
+        
+        <!-- Meddelande -->
+        <span class="notification-message">{{ notification.message }}</span>
+        
+        <!-- Action-knapp om den finns -->
+        @if (notification.action) {
+          <button class="notification-action text-yellow-600 border border-yellow-600 bg-transparent hover:bg-white hover:text-yellow-600 transition-colors"
+            (click)="notification.action.callback(); removeNotification(notification.id!)">
+            {{ notification.action.label }}
+          </button>
+        }
+      </div>
+      
+      <!-- Stäng-knapp -->
+      <button class="notification-close" (click)="removeNotification(notification.id!)">
+        ✕
+      </button>
+    </div>
+  }
+</div>

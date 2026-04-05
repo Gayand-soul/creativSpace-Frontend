@@ -1,0 +1,266 @@
+<div class="checkout-page">
+  <h1>Checkout</h1>
+
+  <!-- Progress steps -->
+  <div class="checkout-steps">
+    <div class="step" [class.active]="currentStep() === 1">1. Order Overview</div>
+    <div class="step" [class.active]="currentStep() === 2">2. Customer Info</div>
+    <div class="step" [class.active]="currentStep() === 3">3. Payment</div>
+    <div class="step" [class.active]="currentStep() === 4">4. Confirmation</div>
+  </div>
+
+  <div class="checkout-container">
+    <!-- LEFT COLUMN - Customer Info & Payment -->
+    <div class="checkout-left">
+      
+      <!-- A. Kundinformation -->
+      <section class="checkout-section">
+        <h2>Customer Information</h2>
+        
+        <form [formGroup]="checkoutForm" class="customer-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="firstName">First Name *</label>
+              <input 
+                id="firstName"
+                type="text"
+                formControlName="firstName"
+                [class.invalid]="checkoutForm.get('firstName')?.invalid && checkoutForm.get('firstName')?.touched"
+                (focus)="advanceStep(2)"
+              >
+              @if (checkoutForm.get('firstName')?.invalid && checkoutForm.get('firstName')?.touched) {
+                <span class="error-message">First name is required</span>
+              }
+            </div>
+
+            <div class="form-group">
+              <label for="lastName">Last Name *</label>
+              <input 
+                id="lastName"
+                type="text"
+                formControlName="lastName"
+                [class.invalid]="checkoutForm.get('lastName')?.invalid && checkoutForm.get('lastName')?.touched"
+              >
+              @if (checkoutForm.get('lastName')?.invalid && checkoutForm.get('lastName')?.touched) {
+                <span class="error-message">Last name is required</span>
+              }
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="email">Email *</label>
+              <input 
+                id="email"
+                type="email"
+                formControlName="email"
+                [class.invalid]="checkoutForm.get('email')?.invalid && checkoutForm.get('email')?.touched"
+              >
+              @if (checkoutForm.get('email')?.invalid && checkoutForm.get('email')?.touched) {
+                <span class="error-message">Valid email is required</span>
+              }
+            </div>
+
+            <div class="form-group">
+              <label for="phone">Phone *</label>
+              <input 
+                id="phone"
+                type="tel"
+                formControlName="phone"
+                [class.invalid]="checkoutForm.get('phone')?.invalid && checkoutForm.get('phone')?.touched"
+              >
+              @if (checkoutForm.get('phone')?.invalid && checkoutForm.get('phone')?.touched) {
+                <span class="error-message">Phone number is required</span>
+              }
+            </div>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="address">Address *</label>
+            <input 
+              id="address"
+              type="text"
+              formControlName="address"
+              [class.invalid]="checkoutForm.get('address')?.invalid && checkoutForm.get('address')?.touched"
+            >
+            @if (checkoutForm.get('address')?.invalid && checkoutForm.get('address')?.touched) {
+              <span class="error-message">Address is required</span>
+            }
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="city">City *</label>
+              <input 
+                id="city"
+                type="text"
+                formControlName="city"
+                [class.invalid]="checkoutForm.get('city')?.invalid && checkoutForm.get('city')?.touched"
+              >
+              @if (checkoutForm.get('city')?.invalid && checkoutForm.get('city')?.touched) {
+                <span class="error-message">City is required</span>
+              }
+            </div>
+
+            <div class="form-group">
+              <label for="zipCode">Zip Code *</label>
+              <input 
+                id="zipCode"
+                type="text"
+                formControlName="zipCode"
+                [class.invalid]="checkoutForm.get('zipCode')?.invalid && checkoutForm.get('zipCode')?.touched"
+              >
+              @if (checkoutForm.get('zipCode')?.invalid && checkoutForm.get('zipCode')?.touched) {
+                <span class="error-message">Zip code is required</span>
+              }
+            </div>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="message">Message to renter (optional)</label>
+            <textarea 
+              id="message"
+              formControlName="message"
+              rows="3"
+              placeholder="Any special requests or notes..."
+            ></textarea>
+          </div>
+        </form>
+      </section>
+
+      <!-- C. Betalningsinformation -->
+      <section class="checkout-section">
+        <h2>Payment Method</h2>
+        
+        <div class="payment-methods">
+          <div 
+            class="payment-method"
+            [class.active]="paymentMethod() === 'card'"
+            (click)="selectPaymentMethod('card')"
+          >
+            <div class="payment-radio"></div>
+            <div class="payment-info">
+              <span class="payment-name">Credit/Debit Card</span>
+              <span class="payment-icons">Visa • Mastercard • Amex</span>
+            </div>
+          </div>
+
+          <div 
+            class="payment-method"
+            [class.active]="paymentMethod() === 'swish'"
+            (click)="selectPaymentMethod('swish')"
+          >
+            <div class="payment-radio"></div>
+            <div class="payment-info">
+              <span class="payment-name">Swish</span>
+              <span class="payment-icons">Swish</span>
+            </div>
+          </div>
+
+          <div 
+            class="payment-method"
+            [class.active]="paymentMethod() === 'invoice'"
+            (click)="selectPaymentMethod('invoice')"
+          >
+            <div class="payment-radio"></div>
+            <div class="payment-info">
+              <span class="payment-name">Invoice</span>
+              <span class="payment-icons"> Pay within 14 days</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Payment method specific info -->
+        @if (paymentMethod() === 'card') {
+          <div class="payment-details">
+            <p>You will be redirected to Stripe for secure payment.</p>
+          </div>
+        }
+        @if (paymentMethod() === 'swish') {
+          <div class="payment-details">
+            <p>You will receive a Swish request to your phone.</p>
+          </div>
+        }
+        @if (paymentMethod() === 'invoice') {
+          <div class="payment-details">
+            <p>Invoice will be sent to your email. Payment due within 14 days.</p>
+          </div>
+        }
+      </section>
+    </div>
+
+    <!-- RIGHT COLUMN - Order Overview -->
+    <div class="checkout-right">
+      <section class="order-summary">
+        <h2>Order Overview</h2>
+        
+        <!-- Order items -->
+        <div class="order-items">
+          @for (item of cart().items; track item.id) {
+            <div class="order-item">
+              <div class="item-info">
+                <span class="item-name">{{ item.equipmentName }}</span>
+                <span class="item-dates">{{ item.selectedDays }} days</span>
+              </div>
+              <span class="item-price">{{ item.totalPrice }} SEK</span>
+            </div>
+          }
+        </div>
+
+        <!-- Pickup information -->
+        <div class="pickup-info">
+          <h3>Pickup</h3>
+          <p class="pickup-date"> {{ getPickupDates() }}</p>
+          <p class="pickup-location">Studio: Skånegatan 75, Stockholm</p>
+        </div>
+
+        <!-- Totals -->
+        <div class="totals">
+          <div class="total-row">
+            <span>Subtotal:</span>
+            <span>{{ cart().subtotal }} SEK</span>
+          </div>
+          <div class="total-row">
+            <span>VAT (25%):</span>
+            <span>{{ cart().vat }} SEK</span>
+          </div>
+          <div class="total-row grand-total">
+            <span>Total:</span>
+            <span>{{ cart().total }} SEK</span>
+          </div>
+        </div>
+
+        <!-- D. Slutför köp -->
+        <div class="complete-purchase">
+
+          <!-- Villkor -->
+          <div class="terms">
+            <label class="checkbox-container">
+              <input 
+                type="checkbox" 
+                [checked]="termsAccepted()"
+                (change)="toggleTerms()"
+              >
+              <span class="checkmark"></span>
+              <span>I accept the <a href="/terms" target="_blank">terms and conditions</a></span>
+            </label>
+          </div>
+
+          <!-- Confirm-knapp -->
+          <button 
+            class="place-order-btn"
+            [disabled]="!isFormValid() || isSubmitting()"
+            (click)="placeOrder()"
+          >
+            @if (isSubmitting()) {
+              <span class="spinner"></span>
+              Sending confirmation email...
+            } @else {
+              Confirm Booking • {{ cart().total }} SEK
+            }
+          </button>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,84 @@
+<nav class="bg-gray-800 text-white text-xl md:text-4xl py-3">
+  <div class="container mx-auto flex justify-center overflow-x-auto md:overflow-visible">
+    <ul class="flex gap-5 md:gap-16 min-w-max ">
+      <li>
+        <a routerLink="/"
+           routerLinkActive="text-white"
+           [routerLinkActiveOptions]="{ exact: true }"
+           class="hover:text-yellow-300 transform transition-transform duration-300 
+           hover:scale-110 md:hover:scale-150 inline-block">
+          HOME
+        </a>
+      </li>
+
+      <li>
+        <a routerLink="/gear"
+           routerLinkActive="text-gray-300"
+           class="hover:text-yellow-300 transform transition-transform duration-300 
+           hover:scale-110 md:hover:scale-150 inline-block">
+          GEAR
+        </a>
+      </li>
+
+      <li>
+        <a routerLink="/studio"
+           routerLinkActive="text-white"
+           class="hover:text-yellow-300 transform transition-transform duration-300 
+           hover:scale-110 md:hover:scale-150 inline-block">
+          STUDIO
+        </a>
+      </li>
+
+       <li>
+        <a routerLink="/contact"
+           routerLinkActive="text-white"
+           class="hover:text-yellow-300 transform transition-transform duration-300 
+           hover:scale-110 md:hover:scale-150 inline-block">
+          CONTACT
+        </a>
+      </li>
+
+<!-- Användarmeny -->
+@if (isLoggedIn()) {
+  <li class="relative group">
+    <div class="flex items-center space-x-2 cursor-pointer">
+      <div class="w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center text-sm">
+        {{ (currentUser()?.username || currentUser()?.email || 'U').charAt(0) }}
+      </div>
+      <span>{{ currentUser()?.username || currentUser()?.email?.split('@')?.[0] || 'User' }}</span>
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+      </svg>
+    </div>
+    <div class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-10 hidden group-hover:block">
+      <!-- Admin link (only for admin users) -->
+      @if (currentUser()?.role === 'admin') {
+            <a routerLink="/admin" target="_blank"
+              class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+              Admin Dashboard
+            </a>
+          }
+            <a routerLink="/my-bookings"
+              class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+              My Bookings
+            </a>
+            <button (click)="logout()"
+                  class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left">
+                    Logout
+                  </button>
+              </div>
+            </li>
+          } @else {
+                <li>
+          <a routerLink="/login"
+            routerLinkActive="text-white"
+            class="hover:text-yellow-300 transform transition-transform duration-300 
+            hover:scale-110 md:hover:scale-150 inline-block">
+            LOGIN
+          </a>
+        </li>
+    }
+    
+    </ul>
+  </div>
+</nav>

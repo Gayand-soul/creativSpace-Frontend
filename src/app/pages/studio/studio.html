@@ -1,0 +1,237 @@
+<div class="studio-container">
+  <div class="title-container">
+    <h1 class="main-title">
+      Explore our Studio spaces and bring your vision to
+      <span class="life-word">{{ lifeWord }}</span>
+      <span class="dots">{{ dots }}</span>
+    </h1>
+  </div> 
+
+   <!-- Cart-ikon container - placerad under rubriken och till höger -->
+  <div class="cart-section">
+    <app-cart-icon></app-cart-icon>
+  </div>
+
+
+  <div class="cards-container">
+    @for (card of cards; track card.id; let i = $index) {
+
+      <div #cardElement class="studio-card">
+
+        <!-- IMAGE -->
+        <div class="card-image">
+          <img [src]="card.image" [alt]="card.title" loading="lazy">
+        </div> 
+
+
+        <!-- CONTENT -->
+        <div class="card-content">
+
+          <h2 class="card-title">{{ card.title }}</h2>
+          <p class="card-description">{{ card.description }}</p>
+
+          <!-- SECTIONS -->
+          @if (card.sections) {
+            <div class="card-sections">
+
+              @for (section of card.sections; track section.heading) {
+                <div class="section">
+
+                  <h3 class="section-heading">{{ section.heading }}</h3>
+
+                  <ul class="section-items">
+                    @for (item of section.items; track item) {
+                      <li>{{ item }}</li>
+                    }
+                  </ul> 
+
+                </div> <!-- section -->
+              }
+
+            </div> <!-- card-sections -->
+          }
+
+
+          <!-- BUTTON - BOOKNING-->
+          <button class="card-button" (click)="card.showCalendar = !card.showCalendar">
+            {{ card.showCalendar ? 'Close booking' : 'Book dates' }}
+          </button>
+
+
+          <!-- CALENDAR -->
+          @if (card.showCalendar) {
+
+            <div class="calendar-section">
+
+              <h3>Select rental dates for {{ card.title }}:</h3>
+
+              <div class="calendar-container">
+
+                <!-- HEADER -->
+                <div class="calendar-header">
+                  <button class="nav-btn" (click)="previousMonth(card.id)">‹</button>
+                  <span class="month-year">{{ getMonthYear(card.id) }}</span>
+                  <button class="nav-btn" (click)="nextMonth(card.id)">›</button>
+                </div> 
+
+
+                <!-- GRID -->
+                <div class="calendar-grid">
+
+                  <!-- WEEKDAYS -->
+                  <div class="calendar-weekdays">
+                    @for (day of weekdays; track day) {
+                      <div class="weekday">{{ day }}</div>
+                    }
+                  </div> 
+
+
+                  <!-- DAYS -->
+                  <div class="calendar-days">
+                    @for (day of calendarDaysMap[card.id]; track day.date) {
+
+                      <div
+                        class="calendar-day"
+                        [class.other-month]="!day.isCurrentMonth"
+                        [class.available]="day.status === 'available' && day.isCurrentMonth"
+                        [class.selected]="day.status === 'selected'"
+                        [class.booked]="day.status === 'booked'"
+                        [class.disabled]="!day.isCurrentMonth || day.status === 'booked' || day.status === 'disabled'"
+                        (click)="toggleDate(card.id, day)">
+
+                        <span class="day-number">
+                          {{ day.isCurrentMonth ? day.dayNumber : '' }}
+                        </span>
+
+
+                      </div> 
+
+                    }
+                  </div> <!-- calendar-days -->
+
+                </div> <!-- calendar-grid -->
+
+
+                <!-- LEGEND -->
+                <div class="calendar-legend">
+
+                  <div class="legend-item">
+                    <span class="legend-color available"></span>
+                    <span>Available</span>
+                  </div> <!-- legend-item -->
+
+                  <div class="legend-item">
+                    <span class="legend-color selected"></span>
+                    <span>Selected</span>
+                  </div> <!-- legend-item -->
+
+                  <div class="legend-item">
+                    <span class="legend-color booked"></span>
+                    <span>Booked</span>
+                  </div> 
+
+                </div> 
+
+
+                <!-- SUMMARY -->
+                @if (getSelectedDates(card.id).length > 0) {
+                  <div class="selected-dates-summary">
+                    <div class="summary-info">
+                      <p>
+                      <strong>Selected days:</strong>
+                      {{ getSelectedDates(card.id).length }}
+                      </p>
+
+                      <p>
+                      <strong>Total price:</strong>
+                      {{ getTotalPrice(card.id) }} SEK
+                      </p>
+
+                      <!-- MORE INFO BUTTON--- -->
+                      <button
+                        class="more-info-btn"
+                        (click)="openInfo(card.id)">
+                        More Info
+                      </button>
+
+                    </div>
+                    
+                  </div> <!-- selected-dates-summary -->
+                }
+
+              </div> <!-- calendar-container -->
+
+            </div> <!-- calendar-section -->
+
+          }
+
+        </div> <!-- card-content -->
+
+      </div> <!-- studio-card -->
+
+    }
+  </div> <!-- cards-container -->
+
+  <!-- BOOKING INFO MODAL VY -->
+    @if (activeInfoCard) {
+      <div class="modal-overlay" (click)="closeInfoModal()">
+
+        <div class="modal-card" (click)="$event.stopPropagation()">
+
+          <button class="modal-close" (click)="closeInfoModal()">✕</button>
+
+          <h2>Welcome to Booking the Studio</h2>
+          <p>
+            You are about to reserve a professional creative space equipped with high-quality tools and a comfortable working environment. 
+            Please review the information below before confirming your booking. The studio comes with a large makeup table, high speed internet, steamer and iron with ironing board. 
+            There is also a large storage space just right outside the studio. Ceiling height 4,2m.
+          </p>
+
+          <h3>Rates</h3>
+          <p>
+            Studio pricing is calculated per selected day. The total price is shown automatically based on your chosen dates. This price is to rent our equipment.
+            Studio pricing is 1500 SEK per day when you bring your own equipment. *All prices excluding 25% VAT.
+          </p>
+
+          <h3>Terms & Conditions</h3>
+
+            <ul class="terms-list">
+              <li>The renter is responsible for all equipment during the booking period.</li>
+              <li>The studio must be returned in the same condition as received.</li>
+              <li>Opening hours: Monday – Friday 08:00 – 18:00</li>
+              <li>Overtime: 2,000 SEK / hour</li>
+              <li>Weekends & holidays: 08:00 – 18:00</li>
+              <li>Studio staff: 3,500 SEK / day</li>
+              <li>Service fee: 1,000 SEK / day (coffee, snacks, fruit, booking help)</li>
+            </ul>
+
+
+          <h3>Cancellation Fee</h3>
+          <p>
+            Cancellation made 7-10 weekdays before conﬁrmed booking will be charged by 50%.
+            Cancellation made 1-6 weekdays before conﬁrmed booking will be charged by 100%.
+          </p>
+
+          <h3>Bookings</h3>
+          <p>
+            To confirm your reservation, please contact us:
+            <br>
+            Email: booking@studio.com<br>
+            Phone: +46 70 123 45 67<br>
+            Address: Studio Street 12, Stockholm, Sweden
+          </p>
+
+           <!-- ADD TO CART Section -->
+            <button
+              class="add-to-cart-btn"
+              [disabled]="selectedDates.length === 0"
+              (click)="addToCart(selectedItem)">
+              {{ selectedDates.length > 0 ? 'Add to Cart' : 'Select dates first' }}
+            </button>
+
+        </div>
+      </div>
+    }
+
+
+</div> <!-- studio-container -->
