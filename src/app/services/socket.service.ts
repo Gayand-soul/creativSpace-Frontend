@@ -22,7 +22,7 @@ export class SocketService {
     // Använd samma URL som min backend
     this.socket = io(environment.socketUrl, {
       withCredentials: true,  // Viktigt för att skicka cookies/auth
-      transports: ['websocket'], // Force WebSocket transport
+      transports: ['polling','websocket'], // Force WebSocket transport
       reconnection: true,
       reconnectionAttempts: 5,
       reconnectionDelay: 1000
