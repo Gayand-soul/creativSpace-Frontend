@@ -1,6 +1,6 @@
 {
   "buildCommand": "ng build --configuration production",
-  "outputDirectory": "dist/creator-space",
+  "outputDirectory": "dist/creator-space", 
   "rewrites": [
     {
       "source": "/(.*)",
