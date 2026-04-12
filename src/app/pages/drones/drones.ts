@@ -187,7 +187,7 @@ export class Drones implements OnInit, OnDestroy {
         });
 
         const mapped = data.map((item, index) => {
-          const baseUrl = 'http://localhost:3000';
+          const baseUrl = environment.backendUrl;
 
           let pricePerDay = 0;
           if (item.price_per_day) {
@@ -417,7 +417,7 @@ export class Drones implements OnInit, OnDestroy {
     this.equipmentService.getEquipmentById(equipmentId).subscribe({
       next: (updated: Equipment) => {
         const updatedDrones = [...currentDrones];
-        const baseUrl = 'http://localhost:3000';
+        const baseUrl = environment.backendUrl;
         
         updatedDrones[index] = {
           ...updatedDrones[index],

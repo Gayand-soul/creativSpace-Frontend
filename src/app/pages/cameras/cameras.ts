@@ -97,7 +97,7 @@ export class Cameras implements OnInit, OnDestroy {
         console.log("📦 RAW DATA FROM BACKEND (Cameras):", data.length, "items");
 
         const mapped = data.map((item, index) => {
-          const baseUrl = 'http://localhost:3000';
+          const baseUrl = environment.backendUrl;
           
           let pricePerDay = 0;
           if (item.price_per_day) {
@@ -394,7 +394,7 @@ export class Cameras implements OnInit, OnDestroy {
     this.equipmentService.getEquipmentById(equipmentId).subscribe({
       next: (updated: Equipment) => {
         const updatedCameras = [...currentCameras];
-        const baseUrl = 'http://localhost:3000';
+        const baseUrl = environment.backendUrl;
         
         updatedCameras[index] = {
           ...updatedCameras[index],

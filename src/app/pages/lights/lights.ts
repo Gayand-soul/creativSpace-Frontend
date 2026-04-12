@@ -151,7 +151,7 @@ export class Lights implements OnInit, OnDestroy {
         const mappedLights = data
           .filter(item => item.category === 'Lights')
           .map((item, index) => {
-            const baseUrl = 'http://localhost:3000';
+            const baseUrl = environment.backendUrl;
             let imageUrl = this.PLACEHOLDER;
             if (item.main_image) {
               const cleanPath = item.main_image.replace(/^\/+/, '');

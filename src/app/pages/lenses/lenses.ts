@@ -204,7 +204,7 @@ export class Lenses implements OnInit, OnDestroy {
         
         // Mappa backend-data till frontend-modell
         const mapped = data.map((item, index) => {
-          const baseUrl = 'http://localhost:3000';
+          const baseUrl = environment.backendUrl;
           
           // Hantera pris - använd price_per_day direkt från databasen
           let pricePerDay = 0;
@@ -430,7 +430,7 @@ export class Lenses implements OnInit, OnDestroy {
       next: (updated: Equipment) => {
         // Skapa en uppdaterad array
         const updatedLenses = [...currentLenses];
-        const baseUrl = 'http://localhost:3000';
+        const baseUrl = environment.backendUrl;
         
         // Uppdatera objektet i listan
         updatedLenses[index] = {

@@ -201,7 +201,7 @@ export class Djsound implements OnInit, OnDestroy {
 
         // MAPPA backend-data till frontend-modell  
         const mapped = data.map((item, index) => {
-          const baseUrl = 'http://localhost:3000';
+          const baseUrl = environment.backendUrl;
 
           // Hantera pris - använd price_per_day direkt från databasen
           let pricePerDay = 0;
